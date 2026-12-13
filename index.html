@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waylon Jennings &amp; The Highwaymen — An Interactive Living-Room Tribute</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-velvet">
+  <div class="site-shell" id="site-shell">
+    <header class="editorial-header" id="editorial-header">
+      <button type="button" class="wordmark-btn" data-nav="overview" aria-label="Waylon Jennings — return to opening cover">
+        Waylon Jennings
+      </button>
+
+      <nav class="editorial-nav" aria-label="Main chapters" role="tablist">
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="overview" aria-selected="false">Overview</button>
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="story" aria-selected="false">The Story</button>
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="jessi-johnny" aria-selected="false">Jessi &amp; Johnny</button>
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="map" aria-selected="false">Highway Map</button>
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="concert" aria-selected="false">Concert Hall</button>
+        <button type="button" class="ed-nav-btn" role="tab" data-nav="archive" aria-selected="false">Archive</button>
+      </nav>
+
+      <div class="header-tools">
+        <button type="button" class="text-size-btn" id="btn-text-size" aria-pressed="false">Big Print</button>
+        <button type="button" class="gem-trigger-btn" id="btn-surprise">Hidden Gem</button>
+      </div>
+    </header>
+
+    <main id="editorial-stage" class="editorial-stage" tabindex="-1"></main>
+
+    <!-- Persistent Floating Narrator Audio Bar (shown cleanly whenever voiceover plays) -->
+    <aside class="narrator-dock" id="narrator-dock" hidden aria-label="Documentary voiceover controls">
+      <div class="narrator-eq" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="narrator-dock-meta">
+        <span class="narrator-dock-kicker">Irish Documentary Voiceover · Moira</span>
+        <strong id="narrator-dock-title">Playing narration</strong>
+      </div>
+      <div class="narrator-progress-track" aria-hidden="true">
+        <div class="narrator-progress-fill" id="narrator-progress-fill"></div>
+      </div>
+      <span class="narrator-time" id="narrator-time">0:00 / 0:00</span>
+      <button type="button" class="narrator-dock-btn" id="narrator-pause-btn">Pause</button>
+      <button type="button" class="narrator-dock-btn" id="narrator-stop-btn">Stop</button>
+    </aside>
+  </div>
+
+  <audio id="voiceover-audio" preload="none"></audio>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Native Modal 1: Chapter Margin Notes -->
+  <dialog id="dialog-margin" class="ed-dialog" closedby="any" aria-labelledby="margin-title">
+    <div class="ed-dialog-inner ed-dialog-paper">
+      <div class="ed-dialog-head">
+        <span class="ed-kicker" id="margin-kicker">Fact-Checked Margin Notes</span>
+        <button type="button" class="btn-outline-ink" id="margin-close" autofocus>Close</button>
+      </div>
+      <h1 id="margin-title" class="ed-dialog-title"></h1>
+      <div class="margin-notes-list" id="margin-list"></div>
+      <div class="ed-dialog-actions">
+        <button type="button" class="btn-ink" id="margin-voice-btn">▶ Listen to Chapter Voiceover</button>
+        <button type="button" class="btn-outline-ink" id="margin-close-bottom">Return to Chapter</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 2: Vinyl Sleeve Liner Notes -->
+  <dialog id="dialog-vinyl" class="ed-dialog" closedby="any" aria-labelledby="vinyl-title">
+    <div class="ed-dialog-inner ed-dialog-paper">
+      <div class="ed-dialog-head">
+        <span class="ed-kicker" id="vinyl-meta"></span>
+        <button type="button" class="btn-outline-ink" id="vinyl-close">Close</button>
+      </div>
+      <div class="vinyl-modal-grid">
+        <div class="vinyl-modal-art">
+          <div class="vinyl-disc-modal" aria-hidden="true"></div>
+          <img id="vinyl-cover" src="" alt="">
+        </div>
+        <div>
+          <h1 id="vinyl-title" class="ed-dialog-title"></h1>
+          <p class="vinyl-modal-artist" id="vinyl-artist"></p>
+          <p class="vinyl-modal-story" id="vinyl-story"></p>
+          <dl class="vinyl-credits-dl">
+            <div><dt>Chart &amp; Milestone</dt><dd id="vinyl-chart"></dd></div>
+            <div><dt>Studio</dt><dd id="vinyl-studio"></dd></div>
+            <div><dt>Produced By</dt><dd id="vinyl-producer"></dd></div>
+          </dl>
+          <div class="vinyl-tracks-box">
+            <h2>Landmark Tracks</h2>
+            <ul id="vinyl-tracks"></ul>
+          </div>
+          <div class="ed-dialog-actions">
+            <button type="button" class="btn-ink" id="vinyl-watch" autofocus>Watch in Concert Hall →</button>
+            <button type="button" class="btn-outline-ink" id="vinyl-close-bottom">Back to Record Shelf</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 3: Printed Concert Playbill Full-Screen Reader -->
+  <dialog id="dialog-playbill" class="ed-dialog" closedby="any" aria-labelledby="pb-dialog-title">
+    <div class="ed-dialog-inner ed-dialog-paper">
+      <div class="ed-dialog-head">
+        <span class="ed-kicker" id="pb-dialog-kicker">Programme Liner Notes</span>
+        <button type="button" class="btn-outline-ink" id="pb-close" autofocus>Close</button>
+      </div>
+      <h1 id="pb-dialog-title" class="ed-dialog-title"></h1>
+      <div class="pb-modal-grid">
+        <div class="pb-modal-card"><h2>The Room</h2><p id="pb-scene"></p></div>
+        <div class="pb-modal-card"><h2>Behind the Cameras</h2><p id="pb-behind"></p></div>
+        <div class="pb-modal-card pb-modal-highlight"><h2>Something You May Never Have Known</h2><p id="pb-secret"></p></div>
+        <div class="pb-modal-card"><h2>Musical Note</h2><p id="pb-cast"></p></div>
+      </div>
+      <div class="ed-dialog-actions">
+        <button type="button" class="btn-ink" id="pb-play-video">▶ Play Performance Now</button>
+        <button type="button" class="btn-outline-ink" id="pb-close-bottom">Back to Concert Hall</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 4: Full-Screen Ken Burns Archival Photo Slideshow -->
+  <dialog id="dialog-slideshow" class="ed-dialog ed-dialog-full" closedby="any" aria-labelledby="ss-title">
+    <div class="ed-dialog-inner ed-dialog-velvet">
+      <div class="ss-top">
+        <div>
+          <span class="ed-kicker-gold" id="ss-meta"></span>
+          <h1 id="ss-title" class="ss-heading"></h1>
+        </div>
+        <div class="ss-controls">
+          <button type="button" class="btn-velvet-outline" id="ss-prev">← Previous</button>
+          <button type="button" class="btn-gold" id="ss-autoplay" aria-pressed="false">▶ Auto Slideshow</button>
+          <button type="button" class="btn-velvet-outline" id="ss-next" autofocus>Next →</button>
+          <button type="button" class="btn-velvet-outline" id="ss-close">Close</button>
+        </div>
+      </div>
+      <figure class="ss-stage">
+        <div class="ss-img-frame">
+          <img id="ss-img" src="" alt="">
+        </div>
+        <figcaption class="ss-caption-bar">
+          <p id="ss-caption"></p>
+          <span id="ss-credit"></span>
+        </figcaption>
+      </figure>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 5: Outlaw Voice Spotlight (Willie / Kris / Waylon / Johnny) -->
+  <dialog id="dialog-voice" class="ed-dialog" closedby="any" aria-labelledby="voice-title">
+    <div class="ed-dialog-inner ed-dialog-velvet">
+      <div class="ed-dialog-head">
+        <span class="ed-kicker-gold" id="voice-kicker"></span>
+        <button type="button" class="btn-velvet-outline" id="voice-close">Close</button>
+      </div>
+      <div class="voice-modal-grid">
+        <figure class="voice-modal-figure">
+          <img id="voice-photo" src="" alt="">
+          <figcaption id="voice-credit"></figcaption>
+        </figure>
+        <div>
+          <h1 id="voice-title" class="ed-dialog-title-light"></h1>
+          <p class="voice-years" id="voice-years"></p>
+          <p class="voice-summary" id="voice-summary"></p>
+          <div class="voice-detail-box"><span>Signature Instrument</span><p id="voice-guitar"></p></div>
+          <div class="voice-detail-box voice-detail-gold"><span>Behind the Legend</span><p id="voice-secret"></p></div>
+          <div class="ed-dialog-actions">
+            <button type="button" class="btn-gold" id="voice-watch" autofocus>Watch Their Live Performance →</button>
+            <button type="button" class="btn-velvet-outline" id="voice-close-bottom">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 6: Hidden Gem ("Surprise Me") -->
+  <dialog id="dialog-gem" class="ed-dialog" closedby="any" aria-labelledby="gem-title">
+    <div class="ed-dialog-inner ed-dialog-velvet">
+      <div class="ed-dialog-head">
+        <span class="ed-kicker-gold" id="gem-tag">Hidden Gem</span>
+        <button type="button" class="btn-velvet-outline" id="gem-close">Close</button>
+      </div>
+      <h1 id="gem-title" class="ed-dialog-title-light"></h1>
+      <p class="gem-fact-lead" id="gem-fact"></p>
+      <p class="gem-count-note" id="gem-counter"></p>
+      <div class="ed-dialog-actions">
+        <button type="button" class="btn-gold" id="gem-next" autofocus>Show Another Hidden Gem →</button>
+        <button type="button" class="btn-velvet-outline" id="gem-close-bottom">Return to Page</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 7: Relaxed Parlor Trivia Quiz -->
+  <dialog id="dialog-quiz" class="ed-dialog ed-dialog-wide" closedby="any" aria-labelledby="quiz-modal-title">
+    <div class="ed-dialog-inner ed-dialog-paper" id="quiz-modal-body"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
